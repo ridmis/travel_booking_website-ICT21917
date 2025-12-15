@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test Report - Smart Travel Platform</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #61dafb;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        .test-case {
+            background-color: #2c2c2c;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .method {
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: white;
+        }
+        .get { background-color: #28a745; }
+        .post { background-color: #ffc107; color: black; }
+        .url {
+            font-family: monospace;
+            color: #aaa;
+        }
+        pre {
+            background-color: #111;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            border: 1px solid #444;
+        }
+        .status {
+            font-weight: bold;
+        }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .loading { color: #ffc107; }
+        button {
+            padding: 10px 20px;
+            background-color: #61dafb;
+            border: none;
+            border-radius: 5px;
+            color: #1a1a1a;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #4fa8d1;
+        }
+    </style>
+</head>
+<body>
+    <h1>API Verification Report</h1>
+    <p>Executing requests to local microservices...</p>
+    
+    <div style="margin-bottom: 30px;">
+        <button onclick="runTests()">Run All Tests</button>
+    </div>
+
+    <!-- Test 1: User Service -->
+    <div class="test-case" id="test1">
+        <div class="test-header">
+            <div>
+                <span class="method get">GET</span>
+                <span class="url">http://localhost:8081/api/users/1</span>
+            </div>
+            <div class="status loading" id="status1">Waiting...</div>
+        </div>
+        <pre id="output1">// Response will appear here</pre>
+    </div>
+
+    <!-- Test 2: Flight Service -->
+    <div class="test-case" id="test2">
+        <div class="test-header">
+            <div>
+                <span class="method get">GET</span>
+                <span class="url">http://localhost:8082/api/flights/200</span>
+            </div>
+            <div class="status loading" id="status2">Waiting...</div>
+        </div>
+        <pre id="output2">// Response will appear here</pre>
+    </div>
+
+    <!-- Test 3: Hotel Service -->
+    <div class="test-case" id="test3">
+        <div class="test-header">
+            <div>
+                <span class="method get">GET</span>
+                <span class="url">http://localhost:8083/api/hotels/55</span>
+            </div>
+            <div class="status loading" id="status3">Waiting...</div>
+        </div>
+        <pre id="output3">// Response will appear here</pre>
+    </div>
+
+    <!-- Test 4: Booking Service (POST) -->
+    <div class="test-case" id="test4">
+        <div class="test-header">
+            <div>
+                <span class="method post">POST</span>
+                <span class="url">http://localhost:8084/api/bookings</span>
+            </div>
+            <div class="status loading" id="status4">Waiting...</div>
+        </div>
+        <div style="margin-bottom: 10px; color: #aaa;">
+            <strong>Payload:</strong><br>
+            <code>{"userId": 1, "flightId": 200, "hotelId": 55, "travelDate": "2025-08-15"}</code>
+        </div>
+        <pre id="output4">// Response will appear here</pre>
+    </div>
+
+    <script>
+        async function runTests() {
+            // Test 1: User
+            await fetchAndDisplay('http://localhost:8081/api/users/1', 'output1', 'status1');
+            
+            // Test 2: Flight
+            await fetchAndDisplay('http://localhost:8082/api/flights/200', 'output2', 'status2');
+
+            // Test 3: Hotel
+            await fetchAndDisplay('http://localhost:8083/api/hotels/55', 'output3', 'status3');
+
+            // Test 4: Create Booking
+            const bookingData = {
+                userId: 1,
+                flightId: 200,
+                hotelId: 55,
+                travelDate: "2025-08-15"
+            };
+            
+            const outputEl = document.getElementById('output4');
+            const statusEl = document.getElementById('status4');
+            statusEl.textContent = 'Running...';
+
+            try {
+                const response = await fetch('http://localhost:8084/api/bookings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bookingData)
+                });
+                
+                const data = await response.json(); // Try parsing JSON regardless of status
+                outputEl.textContent = JSON.stringify(data, null, 2);
+                
+                if (response.ok) {
+                    statusEl.textContent = 'Success (' + response.status + ')';
+                    statusEl.className = 'status success';
+                } else {
+                    statusEl.textContent = 'Failed (' + response.status + ')';
+                    statusEl.className = 'status error';
+                }
+
+            } catch (error) {
+                outputEl.textContent = 'Error: ' + error.message;
+                statusEl.textContent = 'Connection Failed';
+                statusEl.className = 'status error';
+            }
+        }
+
+        async function fetchAndDisplay(url, outputId, statusId) {
+            const outputEl = document.getElementById(outputId);
+            const statusEl = document.getElementById(statusId);
+            statusEl.textContent = 'Running...';
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                outputEl.textContent = JSON.stringify(data, null, 2);
+                
+                if (response.ok) {
+                    statusEl.textContent = 'Success (' + response.status + ')';
+                    statusEl.className = 'status success';
+                } else {
+                    statusEl.textContent = 'Failed (' + response.status + ')';
+                    statusEl.className = 'status error';
+                }
+            } catch (error) {
+                outputEl.textContent = 'Error: ' + error.message;
+                statusEl.textContent = 'Connection Failed';
+                statusEl.className = 'status error';
+            }
+        }
+        
+        // Auto run on load
+        window.onload = runTests;
+    </script>
+</body>
+</html>
